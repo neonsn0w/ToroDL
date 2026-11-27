@@ -81,6 +81,9 @@ def configure_gallery_dl(url: str):
         }
     ])
 
+    # Facebook
+    config.set(("extractor", "facebook"), "videos", "ytdl")
+
     # Reddit
     config.set(("extractor", "reddit"), "videos", "ytdl")
     config.set(("extractor", "reddit"), "postprocessors", [
