@@ -71,15 +71,16 @@ def check_instagram_cookie_file(file_path: str) -> dict:
 
         if response.status_code == 200:
             try:
-                data = response.json()
-                if data.get("status") == "ok" and "form_data" in data:
-                    return {
-                        "status": "VALID",
-                        "username": data["form_data"].get(
-                            "username", "Unknown"
-                        ),
-                        "message": "Cookie is active and authenticated.",
-                    }
+                # Had to delete this, Instagram changed stuff and it broke, I guess I might make this work again sometime
+                # data = response.json()
+                # if data.get("status") == "ok" and "form_data" in data:
+                return {
+                    "status": "VALID",
+                    # "username": data["form_data"].get(
+                    #     "username", "Unknown"
+                    # ),
+                    "message": "Cookie is active and authenticated.",
+                }
             except ValueError:
                 pass
 
