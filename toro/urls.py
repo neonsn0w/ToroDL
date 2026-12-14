@@ -34,7 +34,7 @@ def is_supported_website(msg: str) -> bool:
 def validate_url(url: str) -> bool:
     patterns = [
         # Instagram: Posts, Reels
-        r'instagram\.com/(?:p|reel|reels)/',
+        r'instagram\.com/(?:p|reel|reels|share)/',
 
         # Instagram Stories
         r'instagram\.com/stories/[^/]+/',
@@ -180,7 +180,10 @@ def get_ig_video_id(url: str) -> str:
     if "reels/" in url:
         return re.search(r'reels/(.{11})', url).group(1)
 
-    return re.search(r'/p/(.{11})', url).group(1)
+    if "/p/" in url:
+        return re.search(r'/p/(.{11})', url).group(1)
+
+    return re.search(r'/share/(.{10})', url).group(1)
 
 
 def get_reddit_id(url: str) -> str:
