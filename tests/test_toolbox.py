@@ -15,6 +15,7 @@ class Test(TestCase):
         "https://www.bilibili.com/video/BV1fsY267ExU/?trackid=web_pegasus_0.router-web-pegasus-2479516-gfll4.1790632878432.526&spm_id_from=333.1007.tianma.11-3-41.click": "BV1fsY267ExU",
         "https://b23.tv/BV1pvaz6eE4P": "BV1pvaz6eE4P",
         "https://www.instagram.com/share/BAWmc8_lGG": "BAWmc8_lGG",
+        "https://www.instagram.com/share/FMtcxHKxD": "FMtcxHKxD",
     }
 
     def test_validate_url(self):

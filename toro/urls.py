@@ -183,7 +183,7 @@ def get_ig_video_id(url: str) -> str:
     if "/p/" in url:
         return re.search(r'/p/(.{11})', url).group(1)
 
-    return re.search(r'/share/(.{10})', url).group(1)
+    return re.search(r'/share/([A-Za-z0-9_-]{8,15})', url).group(1)
 
 
 def get_reddit_id(url: str) -> str:
