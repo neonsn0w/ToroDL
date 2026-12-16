@@ -357,7 +357,7 @@ def handle_audio_button(call: CallbackQuery):
 
     filename = urls.get_filename(url, "m4a")
     file_path = Path("yt-dlp-downloads/" + filename)
-    thumb_path = Path("yt-dlp-downloads/" + urls.get_filename(url, "webp"))
+    base_name = Path(filename).stem
 
     try:
         info = downloads.download_audio(url, filename)
@@ -365,6 +365,10 @@ def handle_audio_button(call: CallbackQuery):
         # Upload
         if file_path.exists():
             if file_tools.is_file_smaller_than_50mb(str(file_path)):
+                thumb_path = next(
+                    (p for p in Path("yt-dlp-downloads").glob(f"{base_name}.*") if p != file_path),
+                    None
+                )
                 with file_path.open('rb') as audio_file, thumb_path.open('rb') as thumb_file:
                     resp = bot.send_audio(
                         chat_id=call.message.chat.id,
