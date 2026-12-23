@@ -75,5 +75,5 @@ def gen_spoiler_markup_with_audio(shortcode: str, enable_spoiler: bool = True):
     return markup
 
 
-def send_message_to_admin(bot: telebot.TeleBot, admin_user_id: str, message_contents: str):
-    bot.send_message(admin_user_id, message_contents)
+def send_message_to_admin(bot: telebot.TeleBot, admin_user_id: str, message_contents: str, parse_mode: str | None = None):
+    bot.send_message(admin_user_id, message_contents, parse_mode)
