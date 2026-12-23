@@ -41,6 +41,9 @@ ADMIN_USER_ID = os.getenv("ADMIN_USER_ID")
 TEMP_DIR = Path("media-downloads")
 IMG_DIR = Path("img")
 
+if not BOT_TOKEN or not PRIVATE_CHANNEL_ID or not ADMIN_USER_ID or not TEMP_DIR or not IMG_DIR:
+    raise RuntimeError("Unable to get vars from .env")
+
 bot = telebot.TeleBot(BOT_TOKEN)
 
 db_tools.prepare_db()  # Creates the DB if not present
