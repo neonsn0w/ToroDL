@@ -20,5 +20,5 @@ if __name__ == '__main__':
 
     sticker_set = bot.get_sticker_set(pack_name)
 
-    for item in sticker_set.stickers:
-        print(f"Fallback: {item.emoji} | file_id: {item.file_id} | custom_emoji_id: {item.custom_emoji_id}")
+    for counter, item in enumerate(sticker_set.stickers, start=1):
+        print(f"{counter}. Fallback: {item.emoji} | file_id: {item.file_id} | custom_emoji_id: {item.custom_emoji_id}")
