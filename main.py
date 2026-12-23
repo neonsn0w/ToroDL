@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 from strip_markdown import strip_markdown
 from telebot.types import InputMediaPhoto, InputMediaVideo, Message, InputMediaDocument, ReactionTypeEmoji, \
     CallbackQuery, InlineQueryResultPhoto, InlineQueryResultDocument, InlineQueryResultVideo, InlineQueryResultArticle, \
-    InputTextMessageContent
+    InputTextMessageContent, InlineKeyboardMarkup, InlineKeyboardButton
 
 from toro import urls, downloads, instagram_cookies, file_tools, captions, bot_tools, db_tools, ig_extractor, \
     exceptions, commands
@@ -145,7 +145,7 @@ def inline_handler(query):
                     except Exception as e:
                         logger.error(f"Single video error: {e}")
                         bot_tools.send_message_to_admin(bot, ADMIN_USER_ID,
-                                                       "i messed up\n\n" + e.__str__() + "\n\nURL: " + url)
+                                                        "i messed up\n\n" + e.__str__() + "\n\nURL: " + url)
                         results.append(InlineQueryResultArticle(
                             id=str(uuid.uuid4()),
                             title="😢 Error",
@@ -283,6 +283,16 @@ def inline_handler(query):
 
     all_media = db_tools.get_all_media(platform_id)
 
+    # You're probably wondering: what in the world is this thing doing here?
+    # Why would anyone create an inline keyboard for it to be replaced in a split second?
+    # The Telegram API is """funny""", and, for some unknown reason, if you include a custom emoji in a caption of an
+    # inline query, the custom emoji gets replaced with its fallback. HOWEVER, if you replace the caption AFTER the
+    # user selects the downloaded media, the emoji doesn't get replaced by its fallback. The problem is that the inline
+    # message can be edited only if it has a message_id which is "Available only if there is an inline keyboard attached
+    # to the message"... https://core.telegram.org/constructor/updateBotInlineSend
+    temp_markup = InlineKeyboardMarkup()
+    temp_markup.add(InlineKeyboardButton("⏳", callback_data="loading_emoji"))
+
     for index, row in enumerate(all_media):
         file_id, _, _, media_type = row
 
@@ -293,7 +303,9 @@ def inline_handler(query):
                 thumbnail_url=file_id,
                 title="Send photo",
                 caption=caption,
-                parse_mode="HTML"))
+                parse_mode="HTML",
+                reply_markup=temp_markup
+            ))
         elif media_type == "gif":
             results.append(InlineQueryResultDocument(
                 id=str(uuid.uuid4()),
@@ -302,6 +314,7 @@ def inline_handler(query):
                 mime_type="application/pdf",
                 caption=caption,
                 parse_mode="HTML",
+                reply_markup=temp_markup
             ))
         elif media_type == "video":
             results.append(InlineQueryResultVideo(
@@ -312,11 +325,44 @@ def inline_handler(query):
                 thumbnail_url=file_id,
                 title="Send video",
                 mime_type="video/mp4",
+                reply_markup=temp_markup
             ))
 
     if len(results) > 0:
         bot.answer_inline_query(query.id, results)
 
+@bot.chosen_inline_handler(func=lambda chosen_result: True)
+def chosen_inline_handler(chosen_result):
+    if not chosen_result.inline_message_id:
+        return
+
+    url = urls.extract_https_url(chosen_result.query)
+    if not url:
+        return
+
+    url = urls.unfix_url(url)
+    platform_id = urls.get_platform_video_id(url)
+
+    # Yes, reconstructing the caption from scratch is necessary, I know...
+    if db_tools.get_number_of_descriptions_by_platform_id(platform_id) > 0:
+        caption = (
+            "<blockquote>"
+            + db_tools.get_first_description(platform_id)[0]
+            + "</blockquote>\n"
+            + '<tg-emoji emoji-id="5386506081495166328">✅</tg-emoji> '
+            + f'Here\'s your <a href="{url}">media</a>'
+        )
+    else:
+        caption = (
+            '<tg-emoji emoji-id="5386506081495166328">✅</tg-emoji> '
+            + f'Here\'s your <a href="{url}">media</a>'
+        )
+
+    bot.edit_message_caption(
+        caption=caption,
+        inline_message_id=chosen_result.inline_message_id,
+        parse_mode="HTML"
+    )
 
 def handle_spoiler_button(call):
     new_state = bool(int(call.data.split("_")[1]))
@@ -662,7 +708,8 @@ def process_direct_mp4(message: Message, url: str):
         error_msg = bot_tools.send_error_msg(bot, message, SAD_TORO_FILE_ID)
         bot.set_message_reaction(message.chat.id, message.id, [ReactionTypeEmoji('😢')])
         bot_tools.safe_delete(bot, error_msg, 3)
-        bot_tools.send_message_to_admin(bot, ADMIN_USER_ID, "i messed up (yt-dlp)\n\n" + e.__str__() + "\n\nURL: " + url)
+        bot_tools.send_message_to_admin(bot, ADMIN_USER_ID,
+                                        "i messed up (yt-dlp)\n\n" + e.__str__() + "\n\nURL: " + url)
     finally:
         if file_path.exists():
             file_path.unlink()
@@ -745,7 +792,8 @@ def process_gallery_download(message: Message, url: str):
                 db_tools.add_description(description, video_id, platform_name)
             except Exception as e:
                 print("DIOCANEPORCO\n" + e.__str__())
-                media_items[0].caption = f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+                media_items[
+                    0].caption = f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
         else:
             if already_have_caption:
                 if len(caption) > MAX_DESCRIPTION_LENGTH:
@@ -756,7 +804,8 @@ def process_gallery_download(message: Message, url: str):
                     0].caption = "<blockquote>" + caption + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
                 db_tools.add_description(caption, video_id, platform_name)
             else:
-                media_items[0].caption = f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+                media_items[
+                    0].caption = f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
 
         media_items[0].parse_mode = "HTML"
 
@@ -794,7 +843,9 @@ if __name__ == '__main__':
         logger.info("Bot running on " + platform.platform())
         logger.info("Using yt-dlp: " + yt_dlp.version.__version__)
         logger.info("Bot started...")
-        bot_tools.send_message_to_admin(bot, ADMIN_USER_ID, "I\'m alive! <tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji>", parse_mode="HTML")
+        bot_tools.send_message_to_admin(bot, ADMIN_USER_ID,
+                                        "I\'m alive! <tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji>",
+                                        parse_mode="HTML")
         bot.infinity_polling()
     except KeyboardInterrupt:
         logger.info("Bot stopped by user.")
