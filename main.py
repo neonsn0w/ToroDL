@@ -280,9 +280,9 @@ def inline_handler(query):
 
     if db_tools.get_number_of_descriptions_by_platform_id(platform_id) > 0:
         caption = "<blockquote>" + db_tools.get_first_description(platform_id)[
-            0] + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+            0] + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
     else:
-        caption = f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+        caption = f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
 
     all_media = db_tools.get_all_media(platform_id)
 
@@ -352,12 +352,12 @@ def chosen_inline_handler(chosen_result):
             "<blockquote>"
             + db_tools.get_first_description(platform_id)[0]
             + "</blockquote>\n"
-            + '<tg-emoji emoji-id="5386506081495166328">✅</tg-emoji> '
+            + '<tg-emoji emoji-id="5868424437426037642">✅</tg-emoji> '
             + f'Here\'s your <a href="{url}">media</a>'
         )
     else:
         caption = (
-            '<tg-emoji emoji-id="5386506081495166328">✅</tg-emoji> '
+            '<tg-emoji emoji-id="5868424437426037642">✅</tg-emoji> '
             + f'Here\'s your <a href="{url}">media</a>'
         )
 
@@ -425,7 +425,7 @@ def handle_audio_button(call: CallbackQuery):
                         title=info.get("track") or info.get("title"),
                         performer=info.get("artist") or info.get("uploader"),
                         thumbnail=thumb_file,
-                        caption=f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">audio</a>',
+                        caption=f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">audio</a>',
                         parse_mode="HTML",
                         reply_to_message_id=call.message.id
                     )
@@ -548,7 +548,7 @@ def process_new_download(message: Message, url: str):
                                 chat_id=message.chat.id,
                                 video=video_file,
                                 supports_streaming=True,
-                                caption=f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">video</a>',
+                                caption=f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">video</a>',
                                 parse_mode="HTML",
                                 reply_to_message_id=message.message_id,
                                 reply_markup=bot_tools.gen_spoiler_markup_with_audio(urls.get_platform_video_id(url)),
@@ -559,7 +559,7 @@ def process_new_download(message: Message, url: str):
                                 chat_id=message.chat.id,
                                 video=video_file,
                                 supports_streaming=True,
-                                caption=f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">video</a>',
+                                caption=f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">video</a>',
                                 parse_mode="HTML",
                                 reply_to_message_id=message.message_id,
                                 reply_markup=bot_tools.gen_spoiler_markup(),
@@ -610,7 +610,7 @@ def send_audio_from_cache(message: Message, url: str, platform_id: str) -> bool:
     bot.send_audio(message.chat.id,
                    audio=audio_file_id,
                    reply_to_message_id=message.message_id,
-                   caption=f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">audio</a>',
+                   caption=f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">audio</a>',
                    parse_mode="HTML")
 
     return True
@@ -620,9 +620,9 @@ def send_media_from_cache(message: Message, url: str, platform_id: str, count: i
     """Handles sending media that already exists in the database."""
     if db_tools.get_number_of_descriptions_by_platform_id(platform_id) > 0:
         caption = "<blockquote>" + db_tools.get_first_description(platform_id)[
-            0] + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+            0] + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
     else:
-        caption = f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+        caption = f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
 
     _, _, platform_name, _ = db_tools.get_first_media(platform_id)
 
@@ -700,7 +700,7 @@ def process_direct_mp4(message: Message, url: str):
                 chat_id=message.chat.id,
                 video=video_file,
                 supports_streaming=True,
-                caption=f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">video</a>',
+                caption=f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">video</a>',
                 parse_mode="HTML",
                 reply_to_message_id=message.message_id
             )
@@ -790,13 +790,13 @@ def process_gallery_download(message: Message, url: str):
                         description = description[:MAX_DESCRIPTION_LENGTH] + "..."
 
                     media_items[0].caption = "<blockquote>" + html.escape(
-                        description) + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+                        description) + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
 
                 db_tools.add_description(description, video_id, platform_name)
             except Exception as e:
                 print("DIOCANEPORCO\n" + e.__str__())
                 media_items[
-                    0].caption = f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+                    0].caption = f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
         else:
             if already_have_caption:
                 if len(caption) > MAX_DESCRIPTION_LENGTH:
@@ -804,11 +804,11 @@ def process_gallery_download(message: Message, url: str):
                     caption = captions.fix_cut_caption_string(caption)
 
                 media_items[
-                    0].caption = "<blockquote>" + caption + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+                    0].caption = "<blockquote>" + caption + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
                 db_tools.add_description(caption, video_id, platform_name)
             else:
                 media_items[
-                    0].caption = f'<tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+                    0].caption = f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
 
         media_items[0].parse_mode = "HTML"
 
@@ -847,7 +847,7 @@ if __name__ == '__main__':
         logger.info("Using yt-dlp: " + yt_dlp.version.__version__)
         logger.info("Bot started...")
         bot_tools.send_message_to_admin(bot, ADMIN_USER_ID,
-                                        "I\'m alive! <tg-emoji emoji-id=\"5386506081495166328\">✅</tg-emoji>",
+                                        "I\'m alive! <tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji>",
                                         parse_mode="HTML")
         bot.infinity_polling()
     except KeyboardInterrupt:
