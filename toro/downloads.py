@@ -85,7 +85,8 @@ def configure_gallery_dl(url: str):
     config.set(("extractor", "facebook"), "videos", "ytdl")
 
     # Reddit
-    config.set(("extractor", "reddit"), "videos", "ytdl")
+    config.set(("extractor", "reddit"), "ciphers", "chrome")
+    config.set(("extractor", "reddit"), "tls12", False)
     config.set(("extractor", "reddit"), "postprocessors", [
         {
             "name": "metadata",
