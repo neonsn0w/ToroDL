@@ -101,7 +101,7 @@ def validate_url(url: str) -> bool:
         r'(?:clips\.twitch\.tv/|twitch\.tv/[^/]+/clip/)[^/?\s]+',
 
         # Bilibili videos
-        r"^https?://(?:(?:www\.|m\.)?bilibili\.com/(?:video/(?:BV[A-Za-z0-9]+|av\d+)|bangumi/play/(?:ep\d+|ss\d+))|b23\.tv/[A-Za-z0-9]+)(?:[/?#].*)?$",
+        r"^https?://(?:(?:www\.|m\.)?bilibili\.com/(?:[a-z]{2}(?:-[a-zA-Z]{2,4})?/)?(?:video/(?:BV[A-Za-z0-9]+|av\d+)|bangumi/play/(?:ep\d+|ss\d+))|b23\.tv/[A-Za-z0-9]+)(?:[/?#].*)?$"
     ]
 
     for pattern in patterns:
@@ -292,7 +292,7 @@ def get_bilibili_video_id(url: str) -> str:
         return "-1"
 
     if "/video/" in url:
-        return re.search(r"bilibili\.com/video/(BV[A-Za-z0-9]+|av\d+)", url).group(1)
+        return re.search(r"/video/(BV[A-Za-z0-9]+|av\d+)", url).group(1)
     elif "/bangumi/" in url:
         return re.search(r"bilibili\.com/bangumi/play/(ep\d+|ss\d+)", url).group(1)
     else:
