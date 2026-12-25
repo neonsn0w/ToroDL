@@ -280,9 +280,9 @@ def inline_handler(query):
 
     if db_tools.get_number_of_descriptions_by_platform_id(platform_id) > 0:
         caption = "<blockquote>" + db_tools.get_first_description(platform_id)[
-            0] + "</blockquote>\n" + f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+            0] + "</blockquote>\n" + f'Here\'s your <a href="{url}">media</a>'
     else:
-        caption = f'<tg-emoji emoji-id=\"5868424437426037642\">✅</tg-emoji> Here\'s your <a href="{url}">media</a>'
+        caption = f'Here\'s your <a href="{url}">media</a>'
 
     all_media = db_tools.get_all_media(platform_id)
 
