@@ -19,11 +19,38 @@ SUPPORTED_WEBSITES = [
     "donmai.us",
     "safebooru.org"
 ]
+
 DESCRIPTION_TAGS = {
     "instagram": "description",
     "tiktok": "desc",
     "reddit": "selftext",
     "twitter": "content"
+}
+
+PLATFORM_EMOJIS = {
+    "youtube": "5866488115845145629",
+    "twitter": "5868374353812398163",
+    "tiktok": "5865945193324225467",
+    "instagram": "5866356844464710186",
+    "reddit": "5866068355806405737",
+    "danbooru": "5866242168837906689",
+    "safebooru": "5866242168837906689",
+    "facebook": "5868274521592570112",
+    "twitch": "5866329571422380884",
+    "bilibili": "5870716609932305223"
+}
+
+PLATFORM_EMOJI_FALLBACKS = {
+    "youtube": "📺",
+    "twitter": "🐦",
+    "tiktok": "🎶",
+    "instagram": "📷",
+    "reddit": "👽",
+    "danbooru": "📦",
+    "safebooru": "📦",
+    "facebook": "📓",
+    "twitch": "💬",
+    "bilibili": "📺"
 }
 
 
@@ -327,6 +354,14 @@ def get_platform(url: str) -> str:
         return "bilibili"
     else:
         return "-1"
+
+
+def get_platform_emoji(url: str) -> str:
+    return f"<tg-emoji emoji-id=\"{PLATFORM_EMOJIS[get_platform(url)]}\">{get_platform_fallback_emoji(url)}</tg-emoji>"
+
+
+def get_platform_fallback_emoji(url: str) -> str:
+    return PLATFORM_EMOJI_FALLBACKS[get_platform(url)]
 
 
 def get_filename(url: str, ext: str) -> str:
