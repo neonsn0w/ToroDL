@@ -1,0 +1,11 @@
+services:
+  torodl:
+    restart: unless-stopped
+    container_name: torodl
+    image: torodl:latest
+    environment:
+      PRIVATE_CHANNEL_ID: "your private channel id"
+      ADMIN_USER_ID: your user id
+      BOT_TOKEN: "your token"
+    volumes:
+      - ./data:/usr/src/app/data
