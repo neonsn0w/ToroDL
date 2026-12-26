@@ -17,7 +17,7 @@ def is_video_longer_than(url: str, time: int) -> bool:
         "quiet": True,  # Suppress output
         "no_warnings": True,
         "extract_flat": True,  # Faster metadata fetch
-        "cookiefile": "../cookies.txt",
+        "cookiefile": "./cookies.txt",
     }
 
     if "b23.tv" in url:
@@ -139,7 +139,7 @@ def download_video(link: str, filename: str):
     youtube_dl_options = {
         "format": "bv[ext=mp4][vcodec^=avc]+ba[ext=m4a]/b[ext=mp4]",
         "outtmpl": f"yt-dlp-downloads/{filename}",
-        "cookiefile": "../cookies.txt",
+        "cookiefile": "./cookies.txt",
     }
     with yt_dlp.YoutubeDL(youtube_dl_options) as ydl:
         return ydl.download([link])
@@ -149,7 +149,7 @@ def download_audio(link: str, filename: str):
     youtube_dl_options = {
         "format": "ba[ext=m4a]",
         "outtmpl": f"yt-dlp-downloads/{filename}",
-        "cookiefile": "../cookies.txt",
+        "cookiefile": "./cookies.txt",
         "writethumbnail": True,
         "postprocessors": [
             {
@@ -168,7 +168,7 @@ def download_video_720(link: str, filename: str):
     youtube_dl_options = {
         "format": "bv[height<=720][ext=mp4][vcodec^=avc]+ba[ext=m4a]/b[ext=mp4][height<=720]",
         "outtmpl": f"yt-dlp-downloads/{filename}",
-        "cookiefile": "../cookies.txt",
+        "cookiefile": "./cookies.txt",
     }
     with yt_dlp.YoutubeDL(youtube_dl_options) as ydl:
         return ydl.download([link])
@@ -178,7 +178,7 @@ def download_video_1080(link: str, filename: str):
     youtube_dl_options = {
         "format": "bv[height<=1080][ext=mp4][vcodec^=avc]+ba[ext=m4a]/b[ext=mp4][height<=1080]",
         "outtmpl": f"yt-dlp-downloads/{filename}",
-        "cookiefile": "../cookies.txt",
+        "cookiefile": "./cookies.txt",
     }
     with yt_dlp.YoutubeDL(youtube_dl_options) as ydl:
         return ydl.download([link])
