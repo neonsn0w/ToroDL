@@ -1,5 +1,5 @@
 from unittest import TestCase
-from toro.urls import validate_url, get_platform_video_id
+from toro.urls import validate_url, get_platform, get_platform_emoji, get_platform_video_id, get_filename
 
 
 class Test(TestCase):
@@ -16,6 +16,7 @@ class Test(TestCase):
         "https://b23.tv/BV1pvaz6eE4P": "BV1pvaz6eE4P",
         "https://www.instagram.com/share/BAWmc8_lGG": "BAWmc8_lGG",
         "https://www.instagram.com/share/FMtcxHKxD": "FMtcxHKxD",
+        "https://bsky.app/profile/meow/post/321abc123xyz": "321abc123xyz",
     }
 
     def test_validate_url(self):

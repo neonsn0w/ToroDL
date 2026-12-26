@@ -103,13 +103,21 @@ def configure_gallery_dl(url: str):
         {
             "name": "metadata",
             "extension": "txt",
-            "content": "{description|caption|title}"
         },
         {
             "name": "exec",
             "event": "after",
             "filter": "type == 'animated_gif'",
             "command": 'FILE="{_path}"; ffmpeg -y -i "$FILE" "${FILE%.*}.gif" && rm "$FILE"'
+        }
+    ])
+
+    # Bluesky
+    config.set(("extractor", "bluesky"), "postprocessors", [
+        {
+            "name": "metadata",
+            "extension": "txt",
+            "content": "{text}"
         }
     ])
 

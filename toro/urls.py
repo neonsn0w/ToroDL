@@ -17,14 +17,16 @@ SUPPORTED_WEBSITES = [
     "reddit.com",
     "redd.it",
     "donmai.us",
-    "safebooru.org"
+    "safebooru.org",
+    "bsky.app"
 ]
 
 DESCRIPTION_TAGS = {
     "instagram": "description",
     "tiktok": "desc",
     "reddit": "selftext",
-    "twitter": "content"
+    "twitter": "content",
+    "bluesky": "text"
 }
 
 PLATFORM_EMOJIS = {
@@ -37,7 +39,8 @@ PLATFORM_EMOJIS = {
     "safebooru": "5866242168837906689",
     "facebook": "5868274521592570112",
     "twitch": "5866329571422380884",
-    "bilibili": "5870716609932305223"
+    "bilibili": "5870716609932305223",
+    "bluesky": "5870641147356914136"
 }
 
 PLATFORM_EMOJI_FALLBACKS = {
@@ -50,7 +53,8 @@ PLATFORM_EMOJI_FALLBACKS = {
     "safebooru": "📦",
     "facebook": "📓",
     "twitch": "💬",
-    "bilibili": "📺"
+    "bilibili": "📺",
+    "bluesky": "🦋"
 }
 
 
@@ -101,7 +105,10 @@ def validate_url(url: str) -> bool:
         r'(?:clips\.twitch\.tv/|twitch\.tv/[^/]+/clip/)[^/?\s]+',
 
         # Bilibili videos
-        r"^https?://(?:(?:www\.|m\.)?bilibili\.com/(?:[a-z]{2}(?:-[a-zA-Z]{2,4})?/)?(?:video/(?:BV[A-Za-z0-9]+|av\d+)|bangumi/play/(?:ep\d+|ss\d+))|b23\.tv/[A-Za-z0-9]+)(?:[/?#].*)?$"
+        r"^https?://(?:(?:www\.|m\.)?bilibili\.com/(?:[a-z]{2}(?:-[a-zA-Z]{2,4})?/)?(?:video/(?:BV[A-Za-z0-9]+|av\d+)|bangumi/play/(?:ep\d+|ss\d+))|b23\.tv/[A-Za-z0-9]+)(?:[/?#].*)?$",
+
+        # Bluesky posts
+        r'bsky\.app/profile/[^/?#]+/post/[^/?#]+'
     ]
 
     for pattern in patterns:
@@ -299,6 +306,10 @@ def get_bilibili_video_id(url: str) -> str:
         return re.search(r"b23\.tv/([A-Za-z0-9]+)", url).group(1)
 
 
+def get_bluesky_post_id(url: str) -> str:
+    return re.search(r'bsky\.app/profile/[^/?#]+/post/([^/?#]+)', url).group(1)
+
+
 def unshorten_b23_url(url: str) -> str:
     if "b23.tv" in url:
         return "https://www.bilibili.com/video/" + get_bilibili_video_id(url)
@@ -327,6 +338,8 @@ def get_platform_video_id(url: str) -> str:
         return get_twitch_clip_id(url)
     elif "bilibili.com" in url or "b23.tv" in url:
         return get_bilibili_video_id(url)
+    elif "bsky.app" in url:
+        return get_bluesky_post_id(url)
     else:
         return "-1"
 
@@ -352,6 +365,8 @@ def get_platform(url: str) -> str:
         return "twitch"
     elif "bilibili.com" in url or "b23.tv" in url:
         return "bilibili"
+    elif "bsky.app" in url:
+        return "bluesky"
     else:
         return "-1"
 
@@ -389,6 +404,8 @@ def get_filename(url: str, ext: str) -> str:
             return get_twitch_clip_id(url) + "." + ext
         elif "bilibili.com" in url or "b23.tv" in url:
             return get_bilibili_video_id(url) + "." + ext
+        elif "bsky.app" in url:
+            return get_bluesky_post_id(url) + "." + ext
         else:
             return "-1"
     except Exception as e:
