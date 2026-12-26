@@ -128,7 +128,7 @@ def check_instagram_cookie_file(file_path: str) -> dict:
         return {"status": "NETWORK_ERROR", "message": str(e)}
 
 
-def delete_dead_ig_cookies(bot, admin_user_id, folder_path: str = "igcookies"):
+def delete_dead_ig_cookies(bot, admin_user_id, folder_path: str = "data/igcookies"):
     cookie = sorted(os.listdir(folder_path))[0]
     result = check_instagram_cookie_file(folder_path + "/" + cookie)
     if result["status"] != "VALID" and result["message"] != "RATE_LIMITED":

@@ -2,7 +2,10 @@
 .idea
 cookies.txt
 video_ids.db
+data/cookies.txt
+data/video_ids.db
 video_ids.db-journal
 /venv/
 __pycache__
-/igcookies/
+/data/igcookies/
+/data/
