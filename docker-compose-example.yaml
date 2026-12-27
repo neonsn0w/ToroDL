@@ -2,7 +2,7 @@ services:
   torodl:
     restart: unless-stopped
     container_name: torodl
-    image: torodl:latest
+    image: ghcr.io/neonsn0w/torodl:latest
     environment:
       PRIVATE_CHANNEL_ID: "your private channel id"
       ADMIN_USER_ID: your user id
