@@ -2,7 +2,7 @@ name: Build Docker image
 
 on:
   push:
-    branches: [Docker]
+    branches: [main]
 
 permissions:
   contents: read
