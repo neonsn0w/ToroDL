@@ -22,4 +22,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/neonsn0w/ToroDL:latest
+          tags: ghcr.io/neonsn0w/torodl:latest
