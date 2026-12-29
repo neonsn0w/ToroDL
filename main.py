@@ -280,9 +280,9 @@ def inline_handler(query):
 
     if db_tools.get_number_of_descriptions_by_platform_id(platform_id) > 0:
         caption = "<blockquote>" + db_tools.get_first_description(platform_id)[
-            0] + "</blockquote>\n" + f'Here\'s your <a href="{url}">media</a>'
+            0] + "</blockquote>\n" + f'Here\'s your <a href="{url}">media</a> &gt;w&lt;'
     else:
-        caption = f'Here\'s your <a href="{url}">media</a>'
+        caption = f'Here\'s your <a href="{url}">media</a> &gt;w&lt;'
 
     all_media = db_tools.get_all_media(platform_id)
 
@@ -293,8 +293,11 @@ def inline_handler(query):
     # user selects the downloaded media, the emoji doesn't get replaced by its fallback. The problem is that the inline
     # message can be edited only if it has a message_id which is "Available only if there is an inline keyboard attached
     # to the message"... https://core.telegram.org/constructor/updateBotInlineSend
-    temp_markup = InlineKeyboardMarkup()
-    temp_markup.add(InlineKeyboardButton("⏳", callback_data="loading_emoji"))
+    if query.chat_type != "channel": # Oh right, it doesn't work with channels because Telegram said so...
+        temp_markup = InlineKeyboardMarkup()
+        temp_markup.add(InlineKeyboardButton("⏳", callback_data="loading_emoji"))
+    else:
+        temp_markup = None
 
     for index, row in enumerate(all_media):
         file_id, _, _, media_type = row
