@@ -17,6 +17,8 @@ class Test(TestCase):
         "https://www.instagram.com/share/BAWmc8_lGG": "BAWmc8_lGG",
         "https://www.instagram.com/share/FMtcxHKxD": "FMtcxHKxD",
         "https://bsky.app/profile/meow/post/321abc123xyz": "321abc123xyz",
+        "https://it.pinterest.com/pin/956874252103446352/": "956874252103446352",
+        "https://pin.it/3XctA5INr": "3XctA5INr"
     }
 
     def test_validate_url(self):

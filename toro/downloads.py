@@ -121,6 +121,15 @@ def configure_gallery_dl(url: str):
         }
     ])
 
+    # Pinterest
+    config.set(("extractor", "pinterest"), "postprocessors", [
+        {
+            "name" : "metadata",
+            "extension": "txt",
+            "content": "{description}"
+        }
+    ])
+
     # Cookie configuration, Instagram sequentially uses cookies from the igcookies directory, Instagram cookies can expire very quickly ;-;
     if "instagram" in url:
         ig_dir = os.path.join(BASE_DIR, "../data/igcookies")

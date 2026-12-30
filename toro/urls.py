@@ -18,7 +18,9 @@ SUPPORTED_WEBSITES = [
     "redd.it",
     "donmai.us",
     "safebooru.org",
-    "bsky.app"
+    "bsky.app",
+    "pinterest.com",
+    "pin.it"
 ]
 
 DESCRIPTION_TAGS = {
@@ -26,7 +28,8 @@ DESCRIPTION_TAGS = {
     "tiktok": "desc",
     "reddit": "selftext",
     "twitter": "content",
-    "bluesky": "text"
+    "bluesky": "text",
+    "pinterest": "description"
 }
 
 PLATFORM_EMOJIS = {
@@ -40,7 +43,8 @@ PLATFORM_EMOJIS = {
     "facebook": "5868274521592570112",
     "twitch": "5866329571422380884",
     "bilibili": "5870716609932305223",
-    "bluesky": "5870641147356914136"
+    "bluesky": "5870641147356914136",
+    "pinterest": "5884191940974487172"
 }
 
 PLATFORM_EMOJI_FALLBACKS = {
@@ -54,7 +58,8 @@ PLATFORM_EMOJI_FALLBACKS = {
     "facebook": "📓",
     "twitch": "💬",
     "bilibili": "📺",
-    "bluesky": "🦋"
+    "bluesky": "🦋",
+    "pinterest": "📌"
 }
 
 
@@ -108,7 +113,10 @@ def validate_url(url: str) -> bool:
         r"^https?://(?:(?:www\.|m\.)?bilibili\.com/(?:[a-z]{2}(?:-[a-zA-Z]{2,4})?/)?(?:video/(?:BV[A-Za-z0-9]+|av\d+)|bangumi/play/(?:ep\d+|ss\d+))|b23\.tv/[A-Za-z0-9]+)(?:[/?#].*)?$",
 
         # Bluesky posts
-        r'bsky\.app/profile/[^/?#]+/post/[^/?#]+'
+        r'bsky\.app/profile/[^/?#]+/post/[^/?#]+',
+
+        # Pinterest pins
+        r"pin\.it|pinterest.com/pin/"
     ]
 
     for pattern in patterns:
@@ -310,6 +318,13 @@ def get_bluesky_post_id(url: str) -> str:
     return re.search(r'bsky\.app/profile/[^/?#]+/post/([^/?#]+)', url).group(1)
 
 
+def get_pinterest_pin_id(url: str) -> str:
+    if "pinterest.com" in url:
+        return re.search(r'pinterest\.com/pin/([^/?#]+)', url).group(1)
+    else:
+        return re.search(r'pin\.it/([A-Za-z0-9]+)', url).group(1)
+
+
 def unshorten_b23_url(url: str) -> str:
     if "b23.tv" in url:
         return "https://www.bilibili.com/video/" + get_bilibili_video_id(url)
@@ -340,6 +355,8 @@ def get_platform_video_id(url: str) -> str:
         return get_bilibili_video_id(url)
     elif "bsky.app" in url:
         return get_bluesky_post_id(url)
+    elif "pinterest.com" in url or "pin.it" in url:
+        return get_pinterest_pin_id(url)
     else:
         return "-1"
 
@@ -367,6 +384,8 @@ def get_platform(url: str) -> str:
         return "bilibili"
     elif "bsky.app" in url:
         return "bluesky"
+    elif "pinterest.com" or "pin.it" in url:
+        return "pinterest"
     else:
         return "-1"
 
@@ -406,6 +425,8 @@ def get_filename(url: str, ext: str) -> str:
             return get_bilibili_video_id(url) + "." + ext
         elif "bsky.app" in url:
             return get_bluesky_post_id(url) + "." + ext
+        elif "pinterest.com" in url or "pin.it" in url:
+            return get_pinterest_pin_id(url) + "." + ext
         else:
             return "-1"
     except Exception as e:
