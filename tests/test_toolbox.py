@@ -1,5 +1,6 @@
 from unittest import TestCase
-from toro.urls import validate_url, get_platform, get_platform_emoji, get_platform_video_id, get_filename
+
+from toro.urls import validate_url, get_platform_video_id
 
 
 class Test(TestCase):

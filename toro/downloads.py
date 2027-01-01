@@ -1,11 +1,14 @@
 import logging
-
 import os
+import shutil
+
 import yt_dlp
 from gallery_dl import config, job
 from gallery_dl.extractor.twitter import TwitterAPI
+from yt_dlp.utils import DownloadError
 
-from toro.urls import unshorten_b23_url, get_platform_video_id, get_platform
+from toro import Paw, ig_extractor, urls
+from toro.urls import get_platform_video_id, get_platform
 
 logger = logging.getLogger(__name__)
 
@@ -14,23 +17,46 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))  # Path where the actual s
 
 def is_video_longer_than(url: str, time: int) -> bool:
     ydl_opts = {
-        "quiet": True,  # Suppress output
+        "quiet": True,
         "no_warnings": True,
-        "extract_flat": True,  # Faster metadata fetch
+        "extract_flat": True,
         "cookiefile": "./data/cookies.txt",
     }
 
+    if "youtube.com" in url or "youtu.be" in url:
+        url = urls.get_yt_video_url(urls.get_yt_video_id(url))
+
     if "b23.tv" in url:
-        url = unshorten_b23_url(url)
+        url = urls.unshorten_b23_url(url)
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         try:
             info = ydl.extract_info(url, download=False)
+            if not info:
+                return False
+
+            if "entries" in info:
+                entries = [e for e in info["entries"] if e]
+                if not entries:
+                    return False
+                return any(
+                    (e.get("is_live") or (e.get("duration") or 0) > time)
+                    for e in entries
+                )
+
+            if info.get("is_live"):
+                return True
+
             duration = info.get("duration")
-            if duration:
+            if duration is not None:
                 return duration > time
-            else:
-                return True  # Duration missing (livestreams)
+
+            return False
+        except DownloadError as e:
+            if "no video could be found" in str(e).lower():
+                return False
+            logger.error(f"DownloadError: {e}")
+            return True
         except Exception as e:
             logger.error(f"Error: {e}")
             return True
@@ -56,6 +82,11 @@ def configure_gallery_dl(url: str):
     config.set(("postprocessor", "metadata"), "event", "post")
     config.set(("postprocessor", "metadata"), "filename", f"{video_id}.txt")
     config.set(("postprocessor", "metadata"), "content", "{content or description}")
+
+    # Youtube
+    config.set(("extractor", "ytdl"), "enabled", True)
+    config.set(("extractor", "ytdl"), "format", "bv[ext=mp4][vcodec^=avc]+ba[ext=m4a]/b[ext=mp4]")
+    config.set(("extractor", "ytdl"), "module", "yt_dlp")
 
     # Instagram
     config.set(("extractor", "instagram"), "videos", "ytdl")
@@ -130,6 +161,9 @@ def configure_gallery_dl(url: str):
         }
     ])
 
+    # Bilibili
+    config.set(("extractor", "bilibli"), "videos", "ytdl")
+
     # Cookie configuration, Instagram sequentially uses cookies from the igcookies directory, Instagram cookies can expire very quickly ;-;
     if "instagram" in url:
         ig_dir = os.path.join(BASE_DIR, "../data/igcookies")
@@ -194,6 +228,18 @@ def download_video_1080(link: str, filename: str):
 
 
 def download_media(url: str):
+    if "youtube.com" in url or "youtu.be" in url:
+        url = urls.get_yt_video_url(urls.get_yt_video_id(url))
+
     configure_gallery_dl(url)
     j = job.DownloadJob(url)
     j.run()
+
+
+def instagram_download_from_embed(paw: Paw.Paw) -> [str, bool]:
+    try:
+        caption = ig_extractor.download_media_embed(paw.platform_id)
+        return [caption, True]
+    except Exception as e:
+        shutil.rmtree(f"media-downloads/instagram/{paw.platform_id}")
+        return ["", False]

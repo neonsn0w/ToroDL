@@ -3,6 +3,7 @@ from urllib.parse import urlsplit, urlunsplit, urlparse, parse_qs
 import logging
 import re
 
+from . import Paw
 from .x_embed_fixers import X_EMBED_FIXERS
 
 logger = logging.getLogger(__name__)
@@ -435,3 +436,25 @@ def get_filename(url: str, ext: str) -> str:
 
 def get_description_tag(platform: str) -> str:
     return DESCRIPTION_TAGS.get(platform, "None")
+
+
+def check_text(text: str) -> bool:
+    if not text:
+        return False
+
+    url = extract_https_url(text)
+    if not url:
+        return False
+
+    if not validate_url(unfix_url(url)):
+        return False
+
+    return True
+
+
+def get_paw_from_text(text: str) -> Paw:
+    url = unfix_url(extract_https_url(text))
+    if not url:
+        return None
+
+    return Paw.Paw(url)
