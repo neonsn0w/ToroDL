@@ -1,6 +1,7 @@
 import logging
 import os
 from enum import Enum
+from gallery_dl import output
 
 from dotenv import load_dotenv
 
@@ -21,6 +22,10 @@ logging.basicConfig(
     level=logging.INFO
 )
 
+logging.getLogger("gallery-dl").setLevel(logging.DEBUG)
+logging.getLogger("ytdl").setLevel(logging.DEBUG)
+output.initialize_logging(logging.DEBUG)
+output.configure_logging(logging.DEBUG)
 
 class MagicWords(Enum):
     SUCCESS = 0

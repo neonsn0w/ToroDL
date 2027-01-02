@@ -233,9 +233,6 @@ def download_media(url: str):
 
     configure_gallery_dl(url)
 
-    output.initialize_logging(logging.DEBUG)
-    output.configure_logging(logging.DEBUG)
-
     j = job.DownloadJob(url)
     j.run()
 
