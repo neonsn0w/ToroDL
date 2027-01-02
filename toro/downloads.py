@@ -3,7 +3,7 @@ import os
 import shutil
 
 import yt_dlp
-from gallery_dl import config, job
+from gallery_dl import config, job, output
 from gallery_dl.extractor.twitter import TwitterAPI
 from yt_dlp.utils import DownloadError
 
@@ -232,6 +232,10 @@ def download_media(url: str):
         url = urls.get_yt_video_url(urls.get_yt_video_id(url))
 
     configure_gallery_dl(url)
+
+    output.initialize_logging(logging.DEBUG)
+    output.configure_logging(logging.DEBUG)
+
     j = job.DownloadJob(url)
     j.run()
 
